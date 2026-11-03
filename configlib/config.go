@@ -55,6 +55,7 @@ type NonMemDetail struct {
 
 type LocalDetail struct {
 	CreateChildDirs bool `mapstructure:"create_child_dirs" yaml:"create_child_dirs" json:"create_child_dirs,omitempty"`
+	ViaGrid         bool `mapstructure:"via_grid" yaml:"via_grid" json:"via_grid,omitempty"`
 }
 
 type NMFEOptions struct {
@@ -127,6 +128,7 @@ func WriteViperConfig(path string, grid bool, config Config) error {
 		log.Debug("Updating bbi config to overwrite=false. This avoids IO contention with the grid engine for the next execution round")
 		config.Overwrite = false
 		config.Local.CreateChildDirs = false
+		config.Local.ViaGrid = true
 	}
 
 	log.Debugf("Requested save of config file %s", path)
