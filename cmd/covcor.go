@@ -29,6 +29,10 @@ const covcorExamples string = `  # Display .cov/cor values from run001/run001.{c
   bbi nonmem covcor run001/run001.cov`
 
 func covcor(cmd *cobra.Command, args []string) {
+	if len(args) != 1 {
+		log.Fatal("covcor takes only one positional argument")
+	}
+
 	results, err := parser.GetCovCorOutput(args[0])
 	if err != nil {
 		log.Fatal(err)
