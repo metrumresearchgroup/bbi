@@ -171,6 +171,9 @@ func NewNonmemCmd() *cobra.Command {
 		Short:   "Entry point for NONMEM-related subcommands",
 		Example: nonmemExamples,
 		Run:     nonmem,
+		Args:    noArgsButSubcommands,
+		// Show only the error for an unknown subcommand, not the usage.
+		SilenceUsage: true,
 	}
 
 	// NM Selector

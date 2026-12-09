@@ -15,12 +15,14 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"math/rand"
 	"os"
 	"path"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -113,6 +115,28 @@ func initConfig() {
 	if err := configlib.LoadGlobalConfig("bbi"); err != nil {
 		log.Fatalf("initializing config %s", err.Error())
 	}
+}
+
+// noArgsButSubcommands is a cobra.PositionalArgs validator for commands
+// that only group subcommands.  Cobra reports an unknown subcommand only
+// for the root command; for any other command it passes the name on as
+// an argument.  Reject it instead, suggesting close subcommand names as
+// cobra does for the root command.
+func noArgsButSubcommands(cmd *cobra.Command, args []string) error {
+	if len(args) == 0 {
+		return nil
+	}
+
+	msg := fmt.Sprintf("unknown command %q for %q", args[0], cmd.CommandPath())
+	if cmd.SuggestionsMinimumDistance <= 0 {
+		// The default cobra applies when it suggests root subcommands.
+		cmd.SuggestionsMinimumDistance = 2
+	}
+	if suggestions := cmd.SuggestionsFor(args[0]); len(suggestions) > 0 {
+		msg += "\n\nDid you mean this?\n\t" + strings.Join(suggestions, "\n\t") + "\n"
+	}
+
+	return errors.New(msg)
 }
 
 func errpanic(err error) {

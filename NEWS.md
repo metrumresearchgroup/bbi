@@ -1,4 +1,14 @@
 
+# bbi (development version)
+
+## Bug fixes
+
+* `bbi nonmem` and `bbi nonmem run` silently printed usage examples and
+  exited with status 0 when given an unknown subcommand, such as a
+  misspelled execution mode (`bbi nonmem run lcoal run001.mod`).  They
+  now fail with an error that suggests close matches.
+
+
 # bbi 3.4.0
 
 ## New features and changes
