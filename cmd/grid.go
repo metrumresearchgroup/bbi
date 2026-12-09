@@ -53,6 +53,28 @@ type gridSpec struct {
 	// arguments.  A return value of true indicates that the error should be
 	// swallowed rather propagated as a turnstile.ConcurrentError.
 	IgnoreError func(error, string) bool
+	// CheckSubmitCommand, if not nil, is called with the path of
+	// SubmitCommand before any work starts.  A non-nil error aborts the run.
+	CheckSubmitCommand func(path string) error
+}
+
+// checkSubmitCommand verifies that SubmitCommand can be used, so that a run
+// on a system without the grid scheduler fails before it prepares any
+// output directories.
+func (s *gridSpec) checkSubmitCommand() error {
+	path, err := exec.LookPath(s.SubmitCommand)
+	if err != nil {
+		log.Debugf("looking up %s failed: %v", s.SubmitCommand, err)
+
+		return fmt.Errorf("%s mode requires %s, which was not found in PATH; "+
+			"use local mode on a system without a grid scheduler",
+			strings.ToLower(s.Name), s.SubmitCommand)
+	}
+	if s.CheckSubmitCommand != nil {
+		return s.CheckSubmitCommand(path)
+	}
+
+	return nil
 }
 
 // gridModel is the struct used for grid operations.
@@ -184,6 +206,10 @@ func (g gridModel) Cleanup(_ *turnstile.ChannelMap) {
 //End Scalable method definitions
 
 func (s *gridSpec) run(args []string) {
+	if err := s.checkSubmitCommand(); err != nil {
+		log.Fatal(err)
+	}
+
 	config, err := configlib.LocateAndReadConfigFile()
 	if err != nil {
 		log.Fatalf("Failed to process configuration: %s", err)
