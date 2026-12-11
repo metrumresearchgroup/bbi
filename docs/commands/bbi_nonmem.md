@@ -64,7 +64,6 @@ bbi nonmem [flags]
 ### SEE ALSO
 
 * [bbi](bbi.md)	 - Manage and execute models
-* [bbi nonmem clean](bbi_nonmem_clean.md)	 - Clean files and folders
 * [bbi nonmem covcor](bbi_nonmem_covcor.md)	 - Display .cov and .cor output for a model
 * [bbi nonmem params](bbi_nonmem_params.md)	 - Extract the parameter estimates of models
 * [bbi nonmem reclean](bbi_nonmem_reclean.md)	 - Clean files in run directory by specified level
