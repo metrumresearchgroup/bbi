@@ -68,6 +68,9 @@ func NewRunCmd() *cobra.Command {
 subcommand represents a different "mode" of execution (e.g., local).`,
 		Example: fmt.Sprintf(runExamples, "(local|sge|slurm)"),
 		Run:     run,
+		Args:    noArgsButSubcommands,
+		// Show only the error for an unknown subcommand, not the usage.
+		SilenceUsage: true,
 	}
 
 	// String Variables

@@ -1,4 +1,22 @@
 
+# bbi (development version)
+
+## Bug fixes
+
+* `bbi nonmem` and `bbi nonmem run` silently printed usage examples and
+  exited with status 0 when given an unknown subcommand, such as a
+  misspelled execution mode (`bbi nonmem run lcoal run001.mod`).  They
+  now fail with an error that suggests close matches.
+
+* `bbi nonmem run sge` and `bbi nonmem run slurm` looked for `qsub` or
+  `sbatch` only when submitting each model, after preparing its output
+  directory.  They now fail up front if the command is not available.
+  `bbi nonmem run sge` also refuses a `qsub` that is Slurm's wrapper
+  (detected by `sbatch` in the same directory) and points to `bbi
+  nonmem run slurm` instead.  These checks were previously done only by
+  bbr.
+
+
 # bbi 3.4.0
 
 ## New features and changes
