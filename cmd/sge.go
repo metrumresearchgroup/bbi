@@ -2,6 +2,8 @@ package cmd
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -43,12 +45,35 @@ func NewSgeCmd() *cobra.Command {
 
 func sge(_ *cobra.Command, args []string) {
 	gs := &gridSpec{
-		Name:          "SGE",
-		Template:      sgeTemplate,
-		SubmitCommand: "qsub",
-		IgnoreError:   sgeIgnoreError,
+		Name:               "SGE",
+		Template:           sgeTemplate,
+		SubmitCommand:      "qsub",
+		IgnoreError:        sgeIgnoreError,
+		CheckSubmitCommand: checkNotSlurmQsub,
 	}
 	gs.run(args)
+}
+
+// checkNotSlurmQsub returns an error if qsub, found at path, looks like the
+// qsub wrapper that Slurm ships.  Submitting through that wrapper does not
+// abort, but the jobs do not entirely behave as with SGE (especially with
+// --parallel), so point the user to slurm mode instead.  The wrapper is
+// recognized by sbatch living in the same directory, whether that of path or
+// that of the file path links to.
+func checkNotSlurmQsub(path string) error {
+	dirs := []string{filepath.Dir(path)}
+	if resolved, err := filepath.EvalSymlinks(path); err == nil {
+		dirs = append(dirs, filepath.Dir(resolved))
+	}
+
+	for _, dir := range dirs {
+		if info, err := os.Stat(filepath.Join(dir, "sbatch")); err == nil && !info.IsDir() {
+			return fmt.Errorf("qsub at %s appears to be Slurm's qsub wrapper "+
+				"(sbatch is in the same directory); use slurm mode instead", path)
+		}
+	}
+
+	return nil
 }
 
 func sgeIgnoreError(_ error, output string) bool {
